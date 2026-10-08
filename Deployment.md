@@ -11,6 +11,11 @@ Tagging a release publishes `ghcr.io/reportmate/web` from
 `v*` or a `YYYY.MM.DD.HHMM` datestamp, and also runs on manual dispatch. Each
 run pushes the tag plus `latest`.
 
+Merging to `main` publishes nothing; an image exists only for a tag. The most
+recent tag is `2026.09.16.1139`, so features merged after it (the Storage status,
+the per-drive Hardware storage column) are on `main` but not yet in a published
+image.
+
 The image is consumed by
 [selfhosted-docker-reportmate](https://github.com/reportmate/selfhosted-docker-reportmate),
 which is the supported way to run the full stack.
