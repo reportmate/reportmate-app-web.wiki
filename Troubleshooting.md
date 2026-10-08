@@ -129,8 +129,9 @@ repository. There is nothing to configure.
 
 ## `/profiles` data is gone
 
-`/api/v1/profiles` returns HTTP 410 with a deprecation notice. The profiles
-module was folded into management; the data is in the management module of
+The dashboard's own `/api/v1/profiles` route returns HTTP 410 with a
+deprecation notice, even though reportmate-api still serves `/api/v1/profiles`.
+The profiles module was folded into management; the data is in the management module of
 `/api/device/<id>`.
 
 ## The Docker build fails on pnpm
