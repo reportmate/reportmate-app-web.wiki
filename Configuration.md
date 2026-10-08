@@ -74,6 +74,7 @@ Dockerfile passes the first group in as build arguments.
 | `E2E_BASE_URL` | `http://localhost:3000` | Base URL when `TEST_ENV=production` |
 | `TEST_DEVICE_SERIAL` | `TESTSERIAL0001` | Serial the end-to-end specs use for device routes |
 | `CI` | unset | Enables retries, single worker, and `forbidOnly` |
+| `API_BASE_URL`, `API_INTERNAL_SECRET`, `REPORTMATE_PASSPHRASE` | none | The `api-health` project calls reportmate-api directly with these and fails to load without `API_BASE_URL` |
 
 ## Read but inert
 

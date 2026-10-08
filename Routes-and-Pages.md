@@ -30,7 +30,7 @@ route handlers that back them.
 | `/peripherals` | Displays, printers and other attached devices | `/api/v1/peripherals` |
 | `/security` | Security posture, plus a certificates view | `/api/v1/security`, `/api/v1/security/certificates` |
 | `/inventory` | Redirects to `/devices` — inventory is folded into the device list | — |
-| `/settings` | General, Inventory mapping, Rules, Kiosk, Modules, Security, Integrations, Maintenance | `/api/settings`, `/api/admin/installs/clear-errors`, `/api/admin/device/<serial>`, `/api/admin/devices/bulk-delete` |
+| `/settings` | General, Inventory Mapping, Security Rules, Kiosk Displays, Maintenance. Demo mode hides Maintenance | `/api/settings`, `/api/admin/installs/clear-errors`, `/api/admin/device/<serial>`, `/api/admin/devices/bulk-delete` |
 | `/settings/onboarding` | First-run wizard that writes the initial settings document | `/api/settings`, `/api/settings/inventory/discover` |
 | `/live-installs` | Install activity view | `/api/live-installs` — **no such route handler exists in this repo**, so the page has no data source at HEAD |
 | `/progressive`, `/dashboard/progressive` | Progressive-loading dashboard variant | `/api/v1/devices-list`, `/api/v1/chart-data` |
@@ -105,17 +105,17 @@ returns JSON 401 otherwise).
 
 | Route | Method | Notes |
 |---|---|---|
-| `/api/device` | POST, HEAD | Forwards a device payload to `/api/v1/device`; returns 503 if the upstream is unreachable |
+| `/api/device` | POST, HEAD | Forwards a device payload to `/api/v1/device`, which reportmate-api does not serve (agents post to `/api/v1/events`), so it has no working upstream. Returns 503 if the upstream is unreachable |
 | `/api/device/[deviceId]` | GET | Full device record, with an events lookup for last-seen |
 | `/api/device/[deviceId]/info` | GET | Header/summary data for the device page |
 | `/api/device/[deviceId]/modules/[moduleName]` | GET | One module's payload for a device tab |
 | `/api/device/[deviceId]/events` | GET | Device event history |
-| `/api/device/[deviceId]/install-events` | GET | Install-level events |
-| `/api/device/[deviceId]/install-sessions` | GET | Grouped install sessions |
-| `/api/device/[deviceId]/install-analytics` | GET | Install analytics for the device |
+| `/api/device/[deviceId]/install-events` | GET | Install-level events. Proxies `/api/v1/device/<id>/install-events`, which reportmate-api does not serve, so it returns an error |
+| `/api/device/[deviceId]/install-sessions` | GET | Grouped install sessions. Proxies `/api/v1/device/<id>/install-sessions`, which reportmate-api does not serve, so it returns an error |
+| `/api/device/[deviceId]/install-analytics` | GET | Install analytics for the device. Proxies `/api/v1/device/<id>/install-analytics`, which reportmate-api does not serve, so it returns an error |
 | `/api/device/[deviceId]/installs/log` | GET | Raw managed-install log |
-| `/api/device/[deviceId]/package-history` | GET | Per-package install history |
-| `/api/device/[deviceId]/logs/[tool]` | GET | Agent tool log text |
+| `/api/device/[deviceId]/package-history` | GET | Per-package install history. Proxies `/api/v1/device/<id>/package-history`, which reportmate-api does not serve, so it returns an error |
+| `/api/device/[deviceId]/logs/[tool]` | GET | Management-tool log tails, from `/api/v1/device/<id>/logs/<tool>` |
 | `/api/device/resolve/[identifier]` | GET | Resolves an asset tag / name / hostname to a serial, or 404 |
 | `/api/device-names` | GET | `?serials=a,b,c` → serial-to-name map, from an in-process cache |
 | `/api/dashboard` | GET | `/api/v1/dashboard` |

@@ -9,7 +9,7 @@ It needs no database of its own.
 Tagging a release publishes `ghcr.io/reportmate/web` from
 `.github/workflows/ghcr-publish.yml`. The workflow triggers on tags matching
 `v*` or a `YYYY.MM.DD.HHMM` datestamp, and also runs on manual dispatch. Each
-run pushes the tag plus `latest`.
+tag run pushes the tag plus `latest`; a manual run pushes `latest` only.
 
 Merging to `main` publishes nothing; an image exists only for a tag. The most
 recent tag is `2026.09.16.1139`, so features merged after it (the Storage status,
@@ -39,7 +39,7 @@ docker run -p 3000:3000 \
   reportmate-web
 ```
 
-The Dockerfile is a three-stage build on `node:20-alpine` with pnpm pinned to
+The Dockerfile is a multi-stage build (`deps`, `builder`, `runner`) on a shared `node:20-alpine` base with pnpm pinned to
 `10.34.5` — the pin is load-bearing, since newer pnpm requires a newer Node than
 the base image and fails the build. It builds with `output: 'standalone'` and the
 runtime stage runs `node server.js` as a non-root `nextjs` user on port 3000.

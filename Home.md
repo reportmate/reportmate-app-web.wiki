@@ -27,18 +27,17 @@ JSON 401.
 
 ## Other ReportMate repos
 
-| Repo | What it is |
-|---|---|
-| [reportmate-api](https://github.com/reportmate/reportmate-api) | FastAPI ingest + query backend |
-| [reportmate-app-web](https://github.com/reportmate/reportmate-app-web) | Next.js dashboard |
-| [reportmate-client-win](https://github.com/reportmate/reportmate-client-win) | Windows agent (C# / .NET) |
-| [reportmate-client-mac](https://github.com/reportmate/reportmate-client-mac) | macOS agent |
-| [reportmate-cli](https://github.com/reportmate/reportmate-cli) | Cross-platform admin CLI |
-| [reportmate-mcp](https://github.com/reportmate/reportmate-mcp) | MCP server exposing the fleet to AI agents |
-| [terraform-azurerm-reportmate](https://github.com/reportmate/terraform-azurerm-reportmate) | Azure deployment module |
-| [terraform-aws-reportmate](https://github.com/reportmate/terraform-aws-reportmate) | AWS deployment module |
-| [selfhosted-docker-reportmate](https://github.com/reportmate/selfhosted-docker-reportmate) | Docker Compose stack + Packer appliance |
-| [reportmate-website](https://github.com/reportmate/reportmate-website) | Marketing site, reportmate.app |
+| Repo | What it is | Wiki |
+|---|---|---|
+| [reportmate-api](https://github.com/reportmate/reportmate-api) | FastAPI ingest and query backend | [Wiki](https://github.com/reportmate/reportmate-api/wiki) |
+| [reportmate-client-win](https://github.com/reportmate/reportmate-client-win) | Windows agent (C# / .NET), `managedreportsrunner` | [Wiki](https://github.com/reportmate/reportmate-client-win/wiki) |
+| [reportmate-client-mac](https://github.com/reportmate/reportmate-client-mac) | macOS agent | [Wiki](https://github.com/reportmate/reportmate-client-mac/wiki) |
+| [reportmate-cli](https://github.com/reportmate/reportmate-cli) | `reportmateutil`, the cross-platform admin CLI | [Wiki](https://github.com/reportmate/reportmate-cli/wiki) |
+| [reportmate-mcp](https://github.com/reportmate/reportmate-mcp) | MCP server exposing the fleet to AI agents | [Wiki](https://github.com/reportmate/reportmate-mcp/wiki) |
+| [terraform-azurerm-reportmate](https://github.com/reportmate/terraform-azurerm-reportmate) | Azure deployment module | [Wiki](https://github.com/reportmate/terraform-azurerm-reportmate/wiki) |
+| [terraform-aws-reportmate](https://github.com/reportmate/terraform-aws-reportmate) | AWS deployment module | [Wiki](https://github.com/reportmate/terraform-aws-reportmate/wiki) |
+| [selfhosted-docker-reportmate](https://github.com/reportmate/selfhosted-docker-reportmate) | Docker Compose stack and Packer appliance | [Wiki](https://github.com/reportmate/selfhosted-docker-reportmate/wiki) |
+| [reportmate-website](https://github.com/reportmate/reportmate-website) | Marketing site, reportmate.app | [Wiki](https://github.com/reportmate/reportmate-website/wiki) |
 
 ## Contents
 

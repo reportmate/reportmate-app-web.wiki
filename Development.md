@@ -82,8 +82,8 @@ render test of the managed-installs table.
 | Project | Spec | Checks |
 |---|---|---|
 | `frontend-routes` | `frontend-routes.spec.ts` | Every page returns under 500, and the legacy `/devices/<module>` redirects land on `/<module>` |
-| `api-health` | `api-health.spec.ts` | Health and configuration endpoints, and that an anonymous negotiate call is refused |
-| `api-endpoints` | `api-endpoints.spec.ts` | API route contracts |
+| `api-health` | `api-health.spec.ts` | Calls reportmate-api directly at `API_BASE_URL` (required) with `API_INTERNAL_SECRET` or `REPORTMATE_PASSPHRASE`: health, devices, events, and that an anonymous negotiate call is refused |
+| `api-endpoints` | `api-endpoints.spec.ts` | The dashboard's own route handlers (`/api/healthz`, `/api/version` and the proxies) |
 | `dashboard` | `dashboard.spec.ts` | Dashboard behaviour |
 
 Locally, Playwright starts `pnpm dev` for you and reuses an existing server on

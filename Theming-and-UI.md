@@ -18,8 +18,8 @@ Theme state is `light`, `dark` or `system`, held by `ThemeProvider`
 Because the provider is a client component, an inline script in the root layout
 applies the stored class to `<html>` before React hydrates. That script is what
 prevents a light flash on a dark-themed load — if you move theme handling, keep
-an equivalent pre-hydration step. `EdgeThemeFix` exists alongside it for
-browsers where the `matchMedia` listener API differs.
+an equivalent pre-hydration step. `EdgeThemeFix` exists alongside it and,
+in Microsoft Edge only, re-applies the theme class to force a style recalculation.
 
 ## Layout and providers
 
