@@ -12,9 +12,9 @@ route handlers that back them.
 | Route | What you see | Calls |
 |---|---|---|
 | `/` | A spinner that redirects to `/dashboard` once the session resolves | — |
-| `/dashboard` | Live event feed, fleet summary tiles, connection status | `/api/dashboard`, `/api/events`, `/api/v1/negotiate` |
-| `/devices` | The fleet device list with inventory columns and filters | `/api/v1/devices` |
-| `/device/[deviceId]` | One device, tabbed: Info, Installs, Applications, System, Management, Identity, Hardware, Peripherals, Security, Network, Events | `/api/device/<id>/info`, `/api/device/<id>/modules/<module>`, `/api/admin/device/<serial>` for archive/delete |
+| `/dashboard` | Live event feed, fleet summary tiles, fleet status donut, connection status | `/api/dashboard` (every 30 seconds), `/api/v1/negotiate` |
+| `/devices` | The fleet device list with inventory columns and filters, including a Storage status that shows the storage room as the location and searches by lease number | `/api/v1/devices` |
+| `/device/[deviceId]` | One device, tabbed: Info, Installs, Applications, System, Management, Identity, Hardware, Peripherals, Security, Network, Events. A stored device shows an In storage pill with its room and lease number. The System tab shows the license source under the activation badge. The Management tab carries the Management Tools Logs viewer (below) | `/api/device/<id>/info`, `/api/device/<id>/modules/<module>`, `/api/admin/device/<serial>` for archive/delete |
 | `/device/list` | A minimal device list, useful when the main list misbehaves | `/api/v1/devices` |
 | `/events` | Event feed with filtering and an expandable raw payload per event | `/api/events`, `/api/events/<id>/payload` |
 | `/events/failures` | Devices that reached the server but were rejected during registration or check-in | `/api/events/failures` |
@@ -22,11 +22,11 @@ route handlers that back them.
 | `/applications/coverage` | Collection health — how fresh applications data is across the fleet | `/api/v1/applications/collection-health` |
 | `/applications/usage/[appName]` | Per-device usage drill-down for one application | `/api/v1/applications/usage/by-device` |
 | `/installs` | Managed-install state across the fleet, with status and inventory filters | `/api/v1/installs`, `/api/v1/installs/filters` |
-| `/hardware` | Hardware report (model, CPU, memory, storage) | *(via `useDeviceData`)* `/api/v1/hardware` |
-| `/system` | Operating system, build, activation, uptime, architecture | *(via `useDeviceData`)* `/api/v1/system` |
-| `/management` | Enrollment and configuration-profile state | *(via `useDeviceData`)* `/api/v1/management` |
-| `/identity` | Local and directory account state, join state | `/api/v1/identity` |
-| `/network` | Interfaces, addressing, connectivity | `/api/v1/network` |
+| `/hardware` | Hardware report (model, CPU, memory, storage). The Storage column lists every drive, internal first, with its size, free space and an External label; drive letters sit in a pill on the left, and the disk holding C: lists first | *(via `useDeviceData`)* `/api/v1/hardware` |
+| `/system` | Operating system, build, activation, license source, uptime, architecture. The search also matches installed updates (KB id, title, install date). Selecting a Windows version in the version chart drills into the installed KBs on that build, by device count; selecting a KB searches for it | *(via `useDeviceData`)* `/api/v1/system` |
+| `/management` | Enrollment and configuration-profile state | `/api/v1/management` |
+| `/identity` | Local and directory account state, join state. The Selections filters narrow both the table and the widgets | `/api/v1/identity` |
+| `/network` | Interfaces, addressing, connectivity | *(via `useDeviceData`)* `/api/v1/network` |
 | `/peripherals` | Displays, printers and other attached devices | `/api/v1/peripherals` |
 | `/security` | Security posture, plus a certificates view | `/api/v1/security`, `/api/v1/security/certificates` |
 | `/inventory` | Redirects to `/devices` — inventory is folded into the device list | — |
@@ -39,10 +39,27 @@ route handlers that back them.
 | `/auth/error` | Sign-in failure, optionally with a support mailto link | — |
 | `/kiosk` | Not a page — exchanges `?token=` for a read-only viewer session and redirects | `/api/settings` (server-side, for the kiosk home path) |
 
+Every report page shows the same device status pills, Storage included; see
+[[Architecture]] for the rule.
+
+### Management Tools Logs
+
+On the device Management tab, one tab per management-tool log root the device
+reports (the MDM root first), with a picker listing every file in the root —
+tailed files first, the rest under Not tailed. A file whose tail holds an error
+gets a red dot, one with warnings an amber dot. Text logs (the logging
+convention's own lines, CMTrace, Intune daemon, Munki and syslog-style lines)
+render as one-line event rows that expand to the full message; JSONL is read by
+its level field, and `session.json` / `status.json` render as a typed tree.
+Errors, Warnings and Debug toggles filter by level (debug is hidden by
+default), beside a text filter. The root facts include the version of the tool
+that owns the root, from the client or, failing that, the installs module. A
+tool's tails are fetched from `/api/device/<serial>/logs/<tool>` the first time
+its tab opens.
+
 ### Legacy redirects
 
-Module reports used to live under `/devices/<module>`. `next.config.mjs`
-permanently redirects `/devices/<module>` and `/devices/<module>/<rest>` to the
+`next.config.mjs` permanently redirects `/devices/<module>` and `/devices/<module>/<rest>` to the
 top-level `/<module>` for: applications, hardware, identity, installs, inventory,
 management, network, peripherals, profiles, security, system. Query strings are
 preserved.
@@ -105,7 +122,6 @@ returns JSON 401 otherwise).
 | `/api/events` | GET | `/api/v1/events`, enriched with device names |
 | `/api/events/failures` | GET | `/api/v1/events/failures` |
 | `/api/events/[eventId]/payload` | GET | Raw event payload, 10-second upstream timeout |
-| `/api/stats/installs` | GET | `/api/v1/stats/installs` |
 
 ### Settings and admin
 
@@ -132,11 +148,9 @@ without a session and 403 without the `admin` role.
 | `/api/version` | GET | Version, build id, build time, image tag. Public |
 | `/api/diagnostic` | GET | Calls upstream devices and events and reports what happened |
 | `/api/test-auth` | GET | Reports which auth environment variables are set and whether the provider list loads |
-| `/api/v1/negotiate` | GET | Web PubSub negotiate token for the live event stream |
+| `/api/v1/negotiate` | GET | Web PubSub negotiate token for the live event stream. Session required; returns 502 `{"error":"Negotiate failed"}` when the upstream call fails |
 | `/api/cache/status` | GET | Static description of the intended cache layout |
 | `/api/cache/invalidate` | POST | Acknowledges an invalidation request; no cache is actually cleared |
 
-Two files are worth knowing about because their names suggest more than they do:
-`app/api/stats/route.ts` is empty and exports no handler, and
 `app/api/auth/auto-signin/route.ts` exports a default function rather than a
-route-handler verb, so it is not a working endpoint.
+route-handler verb, so it is not a working endpoint despite its name.

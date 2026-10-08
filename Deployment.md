@@ -17,11 +17,11 @@ which is the supported way to run the full stack.
 
 ## Building it yourself
 
-```bash
+```
 docker build -t reportmate-web .
 ```
 
-```bash
+```
 docker run -p 3000:3000 \
   -e API_BASE_URL=https://api.example.com \
   -e API_INTERNAL_SECRET=replace-me \
@@ -79,6 +79,5 @@ Cloud infrastructure is declared in the Terraform modules
 ([Azure](https://github.com/reportmate/terraform-azurerm-reportmate),
 [AWS](https://github.com/reportmate/terraform-aws-reportmate)), which is where
 resource definitions, app settings and role assignments belong. The `deploy.md`
-file in the repo documents an older pair of imperative `deploy.sh` /
-`deploy.ps1` scripts that are no longer present in the tree — treat it as
-historical.
+file in the repo describes imperative `deploy.sh` / `deploy.ps1` scripts that
+are not in the tree; do not follow it.

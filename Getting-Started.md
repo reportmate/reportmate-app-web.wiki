@@ -8,14 +8,17 @@ instance — the dashboard has no database of its own and no offline fixtures.
 
 - Node.js 20 or newer (`package.json` sets `engines.node >= 18`; the Docker
   image and CI both build on 20)
-- pnpm 9 or 10 (the lockfile is `pnpm-lock.yaml`)
+- pnpm 9 or 10 (CI uses 9, the Docker image pins 10; the lockfile is
+  `pnpm-lock.yaml`)
 - A running reportmate-api, and the shared secret it accepts
 
 ## 1. Install
 
-```bash
+```
 git clone https://github.com/reportmate/reportmate-app-web.git
-cd reportmate-app-web
+```
+
+```
 pnpm install
 ```
 
@@ -24,7 +27,7 @@ pnpm install
 Create `.env.local`. The minimum for local development is the API base URL and
 the secret used to authenticate to it:
 
-```bash
+```
 API_BASE_URL=https://api.example.com
 API_INTERNAL_SECRET=replace-with-the-api-shared-secret
 ```
@@ -37,7 +40,7 @@ working dashboard on your own machine. Everything else is in
 
 ## 3. Run
 
-```bash
+```
 pnpm dev
 ```
 
@@ -48,7 +51,7 @@ Open `http://localhost:3000`. The root route redirects to `/dashboard`.
 `/api/healthz` reports whether the API base URL and the internal secret were
 picked up:
 
-```bash
+```
 curl -s http://localhost:3000/api/healthz
 ```
 
@@ -58,8 +61,11 @@ and events endpoints, which is the fastest way to tell a misconfigured
 
 ## 5. Production build
 
-```bash
+```
 pnpm build
+```
+
+```
 pnpm start
 ```
 

@@ -25,13 +25,13 @@ browsers where the `matchMedia` listener API differs.
 
 `app/layout.tsx` wraps every page in this order: `AuthProvider` (NextAuth
 session) → `SWRProvider` → `SettingsProvider` → `PlatformFilterProvider` →
-`ThemeProvider` → `DebugModeProvider` → `DemoModeProvider` → `ErrorBoundary` →
-`ToolbarWrapper`. In production `AutoAuth` sits between the error boundary and
-the toolbar; in development and demo mode it is omitted.
+`ThemeProvider` → `DebugModeProvider` → `DemoModeProvider`, which renders
+`EdgeThemeFix` and `KioskBehaviour` beside `ErrorBoundary` → `ToolbarWrapper`.
+In production `AutoAuth` sits between the error boundary and the toolbar; in
+development and demo mode it is omitted.
 
 The root layout is `force-dynamic` with `revalidate = 0`, and deliberately
-fetches no data — an earlier version awaited the whole device list before
-rendering any page.
+fetches no data, so no page waits on the device list before rendering.
 
 `PlatformFilterProvider` supplies the global Windows/macOS filter, normalizing
 the platform strings the agents report. `DebugModeProvider` toggles verbose
@@ -62,11 +62,11 @@ button leaves the report instead of undoing one filter at a time. Drill-downs
 carry the originating URL in `?from=` so the back link returns to a populated
 report.
 
-The rollout is partial. The applications report and its usage drill-down
-implement the convention, including back-compatibility for the older
-`?application=`, `?usage=`, `?catalog=`, `?room=` and `?search=` params. The
-other report pages are still on component state, and the shared `useUrlState`
-hook the document describes has not been extracted yet.
+The applications report and its usage drill-down implement the convention,
+including the legacy `?application=`, `?usage=`, `?catalog=`, `?room=` and
+`?search=` params. Other report pages keep most filter state in components (the
+System report reads `?search=` and `?osVersion=`, and the platform filter is in
+the URL), and there is no shared `useUrlState` hook.
 
 ## Progressive web app
 
@@ -85,7 +85,7 @@ public-prefix list, so they load before a session exists.
 
 Icons are generated from a single source image:
 
-```bash
+```
 pnpm generate-icons
 ```
 

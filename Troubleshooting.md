@@ -57,6 +57,12 @@ throws at module load, so this presents as the whole auth surface being broken
 rather than as a sign-in error. `/api/test-auth` reports which of the three are
 `SET`.
 
+## A device shows Storage instead of Stale or Missing
+
+The API carries an inventory state from an asset inventory system saying the
+device is checked in to storage, so it is expected to be silent. The status
+clears as soon as the inventory system reports the device checked out again.
+
 ## A user signs in but everything admin is 403
 
 ```json
@@ -78,22 +84,23 @@ the default. Set it on any deployment reachable from the internet.
 [AUTH] credentials provider is enabled but not implemented; rejecting
 ```
 
-That is intentional. `authorize` returns `null` unconditionally. The provider was
-gutted rather than removed because it previously accepted a hardcoded address and
-password. Use `azure-ad`.
+That is intentional: `authorize` returns `null` unconditionally, so the provider
+authenticates nobody. Use `azure-ad`.
 
 ## The live event feed never connects
 
-The dashboard falls back to polling and shows a `polling` connection state. Order
-of causes:
+The dashboard shows a `polling` connection state and updates from its 30-second
+refresh only. Order of causes:
 
 1. `NEXT_PUBLIC_ENABLE_SIGNALR` is exactly `"false"` — the dashboard opts out.
-   Note the asymmetry: `app/dashboard/ClientDashboard.tsx` opts out only on
-   `"false"`, while the older hook in `app/dashboard/hooks.ts` requires `"true"`
-   to opt in. Setting it to `"true"` satisfies both.
-2. `/api/v1/negotiate?device=dashboard` returned an error or no `url`, so no
-   stream is configured upstream.
-3. The negotiate call took more than 10 seconds and timed out.
+   It is a build-time value; the `SignalRStatus` component reads it the other
+   way and wants `"true"`, so set it to `"true"` rather than leaving it unset.
+2. The session is a kiosk viewer session. `/api/v1/negotiate` is not on the
+   viewer allow-list, so the call is refused with 403.
+3. `/api/v1/negotiate?device=dashboard` returned an error (502
+   `{"error":"Negotiate failed"}` from the proxy) or no `url`, so no stream is
+   configured upstream.
+4. The negotiate call took more than 10 seconds and timed out.
 
 The browser must go through `/api/v1/negotiate`, never the API directly —
 minting a stream token requires the internal secret, which the browser does not
@@ -125,12 +132,6 @@ repository. There is nothing to configure.
 `/api/v1/profiles` returns HTTP 410 with a deprecation notice. The profiles
 module was folded into management; the data is in the management module of
 `/api/device/<id>`.
-
-## `pnpm test` reports no tests
-
-`jest.config.js` declares a `projects` array pointing at `<rootDir>/__tests__/`,
-which does not exist in the repo. The real unit tests are co-located under
-`src/` and are not matched. See [[Development]].
 
 ## The Docker build fails on pnpm
 

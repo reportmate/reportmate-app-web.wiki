@@ -5,8 +5,11 @@ test suites.
 
 ## Setup
 
-```bash
+```
 pnpm install
+```
+
+```
 pnpm dev
 ```
 
@@ -37,41 +40,56 @@ see [[Configuration]].
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on pushes and pull requests to `main`: install,
-`tsc --noEmit`, `pnpm lint`, then `pnpm build`.
+`.github/workflows/ci.yml` runs on pushes and pull requests to `main`, on Node 20
+with pnpm 9: `pnpm install --frozen-lockfile`, then four blocking steps in
+order.
 
-Only the build is a gate. The typecheck and lint steps are `continue-on-error`
-because the repo carries a backlog of pre-existing failures, and
-`next.config.mjs` sets both `typescript.ignoreBuildErrors` and
-`eslint.ignoreDuringBuilds`, so `next build` catches neither. That means a type
-error can reach `main` — run `pnpm exec tsc --noEmit` on your own changes and do
-not add to the pile.
+```
+pnpm exec tsc --noEmit
+```
+
+```
+pnpm lint
+```
+
+```
+pnpm test
+```
+
+```
+pnpm build
+```
+
+Typecheck, lint (warnings included) and unit tests are real gates because
+`next build` checks neither types nor lint: `next.config.mjs` sets
+`typescript.ignoreBuildErrors` and `eslint.ignoreDuringBuilds`. Run the first
+three locally before pushing.
+
+`.github/workflows/ghcr-publish.yml` publishes the container image on a tag; see
+[[Deployment]].
 
 ## Tests
 
-**End-to-end (Playwright)** is the suite that carries real weight. Four projects
-in `e2e/`:
+**Unit (Jest)** runs every `src/**/*.{test,spec}.{ts,tsx}` file in a jsdom
+environment, with `@/` mapped to `src/`. The suites cover the installs status
+and system-problem helpers, device status (including Storage), Cimian version
+parsing, the installs last-run verdict, event links and payload details,
+installed-update search and KB coverage, the platform filter provider, and a
+render test of the managed-installs table.
+
+**End-to-end (Playwright)** has four projects in `e2e/`:
 
 | Project | Spec | Checks |
 |---|---|---|
 | `frontend-routes` | `frontend-routes.spec.ts` | Every page returns under 500, and the legacy `/devices/<module>` redirects land on `/<module>` |
-| `api-health` | `api-health.spec.ts` | Health and configuration endpoints |
+| `api-health` | `api-health.spec.ts` | Health and configuration endpoints, and that an anonymous negotiate call is refused |
 | `api-endpoints` | `api-endpoints.spec.ts` | API route contracts |
 | `dashboard` | `dashboard.spec.ts` | Dashboard behaviour |
 
 Locally, Playwright starts `pnpm dev` for you and reuses an existing server on
 port 3000. With `TEST_ENV=production` it skips that and uses `E2E_BASE_URL`.
-Device routes use `TEST_DEVICE_SERIAL`, defaulting to a placeholder serial.
-
-**Unit (Jest)** is in a rough state. There are co-located tests under `src/`
-(`cimian-version.test.ts`, `eventLinks.test.ts`, `eventPayloadDetails.test.ts`,
-`installs/status.test.ts`, `modules/installs-last-run.test.ts`), but
-`jest.config.js` declares a `projects` array whose three entries all match
-`<rootDir>/__tests__/...`, a directory that does not exist in the repo. Those
-project patterns take precedence over the top-level `testMatch`, so `pnpm test`
-does not run the co-located tests. The config also spells the mapper key
-`moduleNameMapping` rather than `moduleNameMapper`, so the `@/` aliases are not
-applied. Fix the config before trusting a green `pnpm test`.
+Device routes use `TEST_DEVICE_SERIAL`, defaulting to `TESTSERIAL0001`. CI does
+not run the Playwright suites.
 
 ## Conventions
 
@@ -96,7 +114,7 @@ built and ran, including pre-existing failures you did not cause.
 
 ## Stale files to be aware of
 
-`docker-compose.yml` and `pnpm-workspace.yaml` still describe a monorepo layout
-(`apps/www`, `database`) that this repository no longer has, and `deploy.md`
-documents deployment scripts that are not in the tree. `src/lib/prisma.ts` and
-`src/api/**` are leftovers with no live callers.
+`docker-compose.yml` and `pnpm-workspace.yaml` describe a monorepo layout
+(`apps/www`, `database`) that this repository does not have, and `deploy.md`
+documents deployment scripts that are not in the tree. `src/api/**` has no live
+callers.

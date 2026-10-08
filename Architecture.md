@@ -33,7 +33,7 @@ for exactly that reason.
 1. **Resolves device identifiers.** On `/device/<identifier>` it classifies the
    identifier as a UUID, asset tag, device name, hostname or serial number. Asset
    tags, device names and hostnames are looked up against
-   `${API_BASE_URL}/api/v1/devices?limit=1000` and permanently redirected to the
+   `${API_BASE_URL}/api/v1/devices?limit=1000` and redirected (HTTP 307) to the
    canonical `/device/<serial>`. Serial numbers and UUIDs pass through untouched.
 2. **Bypasses auth** for genuine localhost in development, and for the whole app
    when `NEXT_PUBLIC_DEMO_MODE=true`.
@@ -54,6 +54,8 @@ for exactly that reason.
 | `src/lib/data-processing/` | Per-module normalizers that turn raw module JSON into view models |
 | `src/lib/kiosk/` | Kiosk token parsing, session minting, viewer allow-list |
 | `src/lib/settings/` | Types, defaults and migrations for the server-side settings document |
+| `src/lib/installs/` | Managed-install status and system-problem helpers |
+| `src/lib/system/` | Installed-update search and KB coverage for the System report |
 | `src/hooks/` | Data-loading hooks (`useDeviceData`, `useInstallsData`, `useProgressiveData`, SWR helpers) |
 | `src/providers/` | React context: SWR, theme-adjacent settings, platform filter, debug mode, demo mode |
 | `e2e/` | Playwright specs |
@@ -73,9 +75,27 @@ shapes of page consume them:
   only pulled when that tab is opened.
 
 Normalization lives in `src/lib/data-processing/modules/*.ts`, one file per
-module, orchestrated by `device-mapper-modular.ts`. `MODULAR_MIGRATION.md` in the
-repo records the split out of the older single-file mapper; some of the file
-names it lists are aspirational rather than present.
+module, orchestrated by `device-mapper-modular.ts`. Some of the file names `MODULAR_MIGRATION.md`
+in the repo lists do not exist; the `modules/` directory is the source of truth.
+
+## Device status
+
+`calculateDeviceStatus` in `src/lib/data-processing/device-status.ts` decides
+the status every page shows, in this order:
+
+1. **Archived** — the device is archived.
+2. **Storage** — the API carries an inventory state from an asset inventory
+   system saying the device is checked in to storage. A stored device is
+   expected to be silent, so it never counts as stale or missing.
+3. **Active** — last seen under 24 hours ago.
+4. **Stale** — last seen under 7 days ago.
+5. **Missing** — anything older, or no last-seen time at all.
+
+The dashboard, the devices list, the device page and every report page use the
+same rule, and report pages share `reportDeviceStatus` for their Active, Stale,
+Missing and Storage pills. Stored devices are left out of the installs error,
+warning, pending and success drill-downs, and the fleet status donut gives them
+their own slice.
 
 ## Real-time events
 
@@ -83,8 +103,11 @@ The dashboard opens a WebSocket to an Azure Web PubSub hub using the
 `json.webpubsub.azure.v1` subprotocol. The token comes from
 `/api/v1/negotiate?device=dashboard` — the same-origin proxy, because minting a
 stream token needs the internal secret. If the negotiate call fails or returns no
-URL, the dashboard falls back to polling `/api/events` on a timer, and a separate
-30-second interval refreshes the summary tiles regardless of stream state.
+URL (or takes more than 10 seconds), the connection pill reads polling and the
+feed updates from the regular refresh alone. That refresh calls `/api/dashboard`
+every 30 seconds whether or not the socket is connected: the socket carries
+events only, and `/api/dashboard` is the sole source of the device list and of
+the install statistics behind the Errors and Warnings tiles.
 
 ## Caching
 

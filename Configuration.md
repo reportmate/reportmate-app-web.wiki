@@ -47,7 +47,7 @@ failing rather than as a sign-in error.
 | Variable | Default | Required | Effect |
 |---|---|---|---|
 | `NEXT_PUBLIC_DEMO_MODE` | `false` | No | `true` disables authentication in the middleware for the whole app and puts Settings into a read-only subset with destructive actions hidden |
-| `NEXT_PUBLIC_ENABLE_SIGNALR` | unset | No | The dashboard opens the live stream unless this is exactly `"false"`. The older polling hook in `app/dashboard/hooks.ts` takes the opposite reading and requires `"true"` |
+| `NEXT_PUBLIC_ENABLE_SIGNALR` | unset (the Dockerfile's `ENABLE_SIGNALR` build argument defaults to `true`) | No | The dashboard opens the live stream unless this is exactly `"false"`. The unused hook in `app/dashboard/hooks.ts` and the `SignalRStatus` component take the opposite reading and require `"true"`, so set it to `true` to satisfy both |
 | `NEXT_PUBLIC_VERBOSE_DEBUG` | `false` | No | `true` turns on verbose output from `src/lib/debug-logger.ts` |
 | `NEXT_PUBLIC_API_BASE_URL` | none | No | Fallback base URL for the device page's server-side metadata fetch when `API_BASE_URL` is unset |
 | `NEXT_PUBLIC_SUPPORT_EMAIL` | none | No | Renders a support mailto link on the sign-in error page |
@@ -89,9 +89,8 @@ nothing at HEAD.
 
 ## Present in examples, not read by the app
 
-`.env.example` and `docker-compose.yml` carry a number of variables inherited
-from earlier versions and from the backend. `NEXT_PUBLIC_WPS_URL` is passed
-through the Dockerfile but no application code reads it — the stream URL comes
+`.env.example`, `.env.local.example` and `docker-compose.yml` carry variables
+that belong to other services. `NEXT_PUBLIC_WPS_URL` is passed through the Dockerfile and `docker-compose.yml`, but no application code reads it — the stream URL comes
 from `/api/v1/negotiate`. `DATABASE_URL`, `DB_PASSWORD`, `CLIENT_PASSPHRASES`,
 `AZURE_STORAGE_CONNECTION_STRING`, `QUEUE_NAME` and `EVENTS_CONNECTION` belong to
 the API and database services, not to the dashboard.

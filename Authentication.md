@@ -16,8 +16,8 @@ providers named there are constructed.
 | `google` | `next-auth/providers/google` | Wired and functional. Requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
 | `credentials` | `next-auth/providers/credentials` | Present but deliberately non-functional — its `authorize` logs an error and returns `null`, so it authenticates nobody |
 
-The credentials provider previously accepted a hardcoded address and password. It
-was gutted rather than removed; do not enable it expecting a local login.
+Do not enable the credentials provider expecting a local login; it rejects
+every attempt by design.
 
 The Entra ID profile mapping keeps `sub` as the user id, `email` (falling back to
 `preferred_username`), the tenant id from `tid`, and the `roles` claim.
@@ -47,7 +47,8 @@ Roles arrive in the `roles` claim, are copied into the JWT, and surface as
 
 `requireAdmin(request)` is the server-side guard used by every admin route
 handler. It reads the JWT directly, returns a 401 `{"error":"Unauthenticated"}`
-when there is no token and a 403 `{"error":"Forbidden"}` when the token lacks the
+when there is no token and a 403
+`{"error":"Forbidden","detail":"Requires role admin"}` when the token lacks the
 role, otherwise it returns a minimal session object.
 
 Grant the role through your identity provider's app-role assignment. The claim
@@ -89,9 +90,19 @@ A viewer session is read-only by construction:
 
 - Only `GET` and `HEAD` are allowed. Anything else is 403 on an API path and a
   redirect to `/events` on a page path.
-- Only an allow-list of paths is reachable — the report pages and their
-  corresponding `/api/...` prefixes. Settings mutations and every `/api/admin`
-  route are outside it.
+- Only an allow-list of paths is reachable, from `src/lib/kiosk/tokens.ts`:
+  - pages: `/`, `/dashboard`, `/events`, `/devices`, `/device/…`, `/system`,
+    `/installs`, `/applications`, `/hardware`, `/network`, `/security`,
+    `/management`, `/inventory`, `/identity`, `/peripherals`, `/reports`;
+  - API: `/api/settings` (read only, by the method rule), `/api/dashboard`,
+    `/api/events`, `/api/device`, `/api/device-names`, `/api/version`, and the
+    `/api/v1/` prefixes `devices`, `device`, `events`, `installs`, `identity`,
+    `system`, `applications`, `hardware`, `network`, `security`, `management`,
+    `inventory`, `peripherals`.
+
+  Every `/api/admin` route is outside it, and so is `/api/v1/negotiate`, so a
+  kiosk dashboard does not open the live stream; its feed updates from the
+  30-second `/api/dashboard` refresh.
 
 Rotating `KIOSK_TOKENS` invalidates every display session immediately. Token
 comparison is constant-time and implemented without Node crypto so it runs in the
