@@ -11,10 +11,8 @@ Tagging a release publishes `ghcr.io/reportmate/web` from
 `v*` or a `YYYY.MM.DD.HHMM` datestamp, and also runs on manual dispatch. Each
 tag run pushes the tag plus `latest`; a manual run pushes `latest` only.
 
-Merging to `main` publishes nothing; an image exists only for a tag. The most
-recent tag is `2026.09.16.1139`, so features merged after it (the Storage status,
-the per-drive Hardware storage column) are on `main` but not yet in a published
-image.
+Merging to `main` publishes nothing; an image exists only for a tag, so recent
+features on `main` may not be in a published image yet.
 
 The image is consumed by
 [selfhosted-docker-reportmate](https://github.com/reportmate/selfhosted-docker-reportmate),
@@ -39,10 +37,11 @@ docker run -p 3000:3000 \
   reportmate-web
 ```
 
-The Dockerfile is a multi-stage build (`deps`, `builder`, `runner`) on a shared `node:20-alpine` base with pnpm pinned to
-`10.34.5` — the pin is load-bearing, since newer pnpm requires a newer Node than
-the base image and fails the build. It builds with `output: 'standalone'` and the
-runtime stage runs `node server.js` as a non-root `nextjs` user on port 3000.
+The Dockerfile is a multi-stage build (`deps`, `builder`, `runner`) on a shared
+`node:24-alpine` base with pnpm pinned to `10.34.5` to match `pnpm-lock.yaml`.
+The latest release was built on Node 20. It builds with `output: 'standalone'`
+and the runtime stage runs `node server.js` as a non-root `nextjs` user on port
+3000.
 
 ### Build arguments
 
@@ -73,7 +72,6 @@ identity provider.
 |---|---|---|
 | `/api/healthz` | Public | Liveness and readiness. Also reports whether `API_BASE_URL` and the internal secret are set |
 | `/api/version` | Public | Deployed version, build id, build time, image tag |
-| `/api/diagnostic` | Session | Actually calls the upstream devices and events endpoints |
 
 Point a load balancer at `/api/healthz`; it is in the middleware's bypass list
 and answers both GET and HEAD.

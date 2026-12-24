@@ -7,7 +7,8 @@ bottom so you do not go looking for their effect.
 
 `NEXT_PUBLIC_`-prefixed variables are inlined into the client bundle at build
 time. In a container image that means they are fixed when the image is built, not
-when it starts. Everything else is read at runtime on the server.
+when it starts. Demo mode is the exception: it is also read at runtime.
+Everything else is read at runtime on the server.
 
 ## Core
 
@@ -17,7 +18,7 @@ when it starts. Everything else is read at runtime on the server.
 | `API_INTERNAL_SECRET` | none | In production | Sent upstream as `X-Internal-Secret`. First choice of credential |
 | `REPORTMATE_PASSPHRASE` | none | No | Sent upstream as `X-API-PASSPHRASE` when `API_INTERNAL_SECRET` is unset. Intended as a local-development fallback |
 | `NODE_ENV` | set by Next.js | No | `development` enables the localhost auth bypass and disables secure cookies and the service worker |
-| `PORT` | `3000` | No | Reported by `/api/diagnostic`; the Docker image sets it for the server |
+| `PORT` | `3000` | No | Used by `/api/diagnostic` to call itself; the Docker image sets it for the server |
 
 ## Authentication
 
@@ -46,7 +47,8 @@ failing rather than as a sign-in error.
 
 | Variable | Default | Required | Effect |
 |---|---|---|---|
-| `NEXT_PUBLIC_DEMO_MODE` | `false` | No | `true` disables authentication in the middleware for the whole app and puts Settings into a read-only subset with destructive actions hidden |
+| `DEMO_MODE` | `false` | No | `true` disables authentication in the middleware for the whole app and puts Settings into a read-only subset with destructive actions hidden. `NEXT_PUBLIC_DEMO_MODE=true` is also accepted, at build or run time |
+| `NEXT_PUBLIC_INSIGHTS_PER_CARD` | on | No | The dashboard requests each insight card separately; `false` uses the combined insights document. Build-time only, and the Dockerfile has no build argument for it. Not yet in the latest release |
 | `NEXT_PUBLIC_ENABLE_SIGNALR` | unset (the Dockerfile's `ENABLE_SIGNALR` build argument defaults to `true`) | No | The dashboard opens the live stream unless this is exactly `"false"`. The unused hook in `app/dashboard/hooks.ts` and the `SignalRStatus` component take the opposite reading and require `"true"`, so set it to `true` to satisfy both |
 | `NEXT_PUBLIC_VERBOSE_DEBUG` | `false` | No | `true` turns on verbose output from `src/lib/debug-logger.ts` |
 | `NEXT_PUBLIC_API_BASE_URL` | none | No | Fallback base URL for the device page's server-side metadata fetch when `API_BASE_URL` is unset |
@@ -55,8 +57,10 @@ failing rather than as a sign-in error.
 
 ## Build and version metadata
 
-`/api/version` reads these in order and reports the first that is set. The
-Dockerfile passes the first group in as build arguments.
+`/api/version` reports the image's `build-info.json` when present, else the first
+of these that is set. The Dockerfile takes `IMAGE_TAG`, `BUILD_ID` and
+`BUILD_TIME` as build arguments and writes them into both. The latest release
+does not read `build-info.json`.
 
 | Variable | Reported as |
 |---|---|
@@ -83,7 +87,6 @@ nothing at HEAD.
 
 | Variable | Where |
 |---|---|
-| `AZURE_CLIENT_ID`, `MSI_CLIENT_ID` | Assigned to an unused local in `app/api/device/route.ts` |
 | `AUTH_TRUST_HOST` | Only echoed by `/api/test-auth` |
 | `VERCEL_URL` | Used to build a self-referential base URL in `src/lib/deviceResolver.ts`, which only matters on Vercel |
 | `HOME` | Path heuristic in a launchd table component |

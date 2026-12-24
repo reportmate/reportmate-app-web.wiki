@@ -40,7 +40,7 @@ see [[Configuration]].
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on pushes and pull requests to `main`, on Node 20
+`.github/workflows/ci.yml` runs on pushes and pull requests to `main`, on Node 24
 with pnpm 9: `pnpm install --frozen-lockfile`, then four blocking steps in
 order.
 
@@ -97,7 +97,7 @@ not run the Playwright suites.
   `tsconfig.json`.
 - ESLint extends `next/core-web-vitals` and `next/typescript`. Unused variables
   prefixed with `_` are allowed; `src/lib/modules/**` is ignored.
-- Follow `URL_STATE_CONVENTIONS.md` when adding filters or list state — see
+- Follow the URL-as-state convention when adding filters or list state — see
   [[Theming and UI]].
 - New per-module normalization goes in `src/lib/data-processing/modules/`, one
   file per module.

@@ -12,7 +12,7 @@ route handlers that back them.
 | Route | What you see | Calls |
 |---|---|---|
 | `/` | A spinner that redirects to `/dashboard` once the session resolves | — |
-| `/dashboard` | Live event feed, fleet summary tiles, fleet status donut, connection status | `/api/dashboard` (every 30 seconds), `/api/v1/negotiate` |
+| `/dashboard` | Install Health and the other insight cards, fleet status donut, OS version charts, live event feed, connection status | `/api/dashboard` (every 30 seconds), `/api/v1/dashboard/insights/{card}` (every 5 minutes), `/api/v1/negotiate` |
 | `/devices` | The fleet device list with inventory columns and filters, including a Storage status that shows the storage room as the location and searches by lease number | `/api/v1/devices` |
 | `/device/[deviceId]` | One device, tabbed: Info, Installs, Applications, System, Management, Identity, Hardware, Peripherals, Security, Network, Events. A stored device shows an In storage pill with its room and lease number. The System tab shows the license source under the activation badge. The Management tab carries the Management Tools Logs viewer (below) | `/api/device/<id>/info`, `/api/device/<id>/modules/<module>`, `/api/admin/device/<serial>` for archive/delete |
 | `/device/list` | A minimal device list, useful when the main list misbehaves | `/api/v1/devices` |
@@ -21,14 +21,15 @@ route handlers that back them.
 | `/applications` | Applications report: version spread, usage, and "missing" modes, with inventory filters | `/api/v1/applications`, `/api/v1/applications/filters`, `/api/v1/applications/usage` |
 | `/applications/coverage` | Collection health — how fresh applications data is across the fleet | `/api/v1/applications/collection-health` |
 | `/applications/usage/[appName]` | Per-device usage drill-down for one application | `/api/v1/applications/usage/by-device` |
-| `/installs` | Managed-install state across the fleet, with status and inventory filters | `/api/v1/installs`, `/api/v1/installs/filters` |
+| `/installs` | Managed-install state across the fleet, with status and inventory filters. By default the Installs section is hidden when no device reports Munki or Cimian; Settings can force it shown or hidden | `/api/v1/installs`, `/api/v1/installs/filters` |
 | `/hardware` | Hardware report (model, CPU, memory, storage). The Storage column lists every drive, internal first, with its size, free space and an External label; drive letters sit in a pill on the left, and the disk holding C: lists first | *(via `useDeviceData`)* `/api/v1/hardware` |
-| `/system` | Operating system, build, activation, license source, uptime, architecture. The search also matches installed updates (KB id, title, install date). Selecting a Windows version in the version chart drills into the installed KBs on that build, by device count; selecting a KB searches for it | *(via `useDeviceData`)* `/api/v1/system` |
-| `/management` | Enrollment and configuration-profile state | `/api/v1/management` |
-| `/identity` | Local and directory account state, join state. The Selections filters narrow both the table and the widgets | `/api/v1/identity` |
+| `/system` | Operating system, build, activation, license source, uptime, architecture. The search also matches installed updates (KB id, title, install date). Selecting a Windows version in the version chart drills into the installed KBs on that build, by device count; selecting a KB searches for it. Tabs: System, Services, Updates, Background, Extensions, Binaries (`?tab=`) | *(via `useDeviceData`)* `/api/v1/system`; the other tabs call `/api/v1/system/<tab>` |
+| `/management` | Enrollment state, with tabs Device Management Service, Configuration Profiles, Managed Preferences and Management Tools Logs (`?tab=`) | `/api/v1/management`, `/api/v1/management/profiles`, `/api/v1/management/logs/fleet` |
+| `/management/logs` | Redirects to `/management?tab=logs`, keeping the filters | — |
+| `/identity` | Local and directory account state, join state. The Selections filters narrow both the table and the widgets. Tabs: Identity & Users, Sign-in & Recovery Posture, Admins Report | `/api/v1/identity`, `/api/v1/identity/posture` |
 | `/network` | Interfaces, addressing, connectivity | *(via `useDeviceData`)* `/api/v1/network` |
 | `/peripherals` | Displays, printers and other attached devices | `/api/v1/peripherals` |
-| `/security` | Security posture, plus a certificates view | `/api/v1/security`, `/api/v1/security/certificates` |
+| `/security` | Tabs: Security, Encryption, Protection, Detection, Firewall, Tampering, Access, Certificates, Vulnerabilities (CVEs, plus a Threat Detections view) | `/api/v1/security`, `/api/v1/security/certificates`, `/api/v1/security/vulnerabilities`, `/api/v1/security/detections` |
 | `/inventory` | Redirects to `/devices` — inventory is folded into the device list | — |
 | `/settings` | General, Inventory Mapping, Security Rules, Kiosk Displays, Maintenance. Demo mode hides Maintenance | `/api/settings`, `/api/admin/installs/clear-errors`, `/api/admin/device/<serial>`, `/api/admin/devices/bulk-delete` |
 | `/settings/onboarding` | First-run wizard that writes the initial settings document | `/api/settings`, `/api/settings/inventory/discover` |
@@ -37,14 +38,19 @@ route handlers that back them.
 | `/dashboard/test`, `/basic` | Development scratch pages (a device-fetch harness and a plain HTML/CSS render check) | `/api/v1/devices` (test page only) |
 | `/auth/signin` | Sign-in page, provider buttons | NextAuth endpoints |
 | `/auth/error` | Sign-in failure, optionally with a support mailto link | — |
+| `/open/<path>` | Public handoff page: tries the native app's `reportmate://<path>` link, then falls back to the same page on the web | — |
 | `/kiosk` | Not a page — exchanges `?token=` for a read-only viewer session and redirects | `/api/settings` (server-side, for the kiosk home path) |
 
 Every report page shows the same device status pills, Storage included; see
 [[Architecture]] for the rule.
 
+The insight cards, the System, Identity and Management tabs, the Security tabs
+and Vulnerabilities views, the Installs visibility setting and `/open` are on
+`main` but not yet in the latest release.
+
 ### Management Tools Logs
 
-On the device Management tab, one tab per management-tool log root the device
+The Management report has a fleet-wide Management Tools Logs tab. On the device Management tab, one tab per management-tool log root the device
 reports (the MDM root first), with a picker listing every file in the root —
 tailed files first, the rest under Not tailed. A file whose tail holds an error
 gets a red dot, one with warnings an amber dot. Text logs (the logging
@@ -84,37 +90,38 @@ returns JSON 401 otherwise).
 | `/api/v1/applications/usage/by-device` | GET | `/api/v1/applications/usage/by-device` |
 | `/api/v1/hardware` | GET | `/api/v1/hardware` |
 | `/api/v1/identity` | GET | `/api/v1/identity` |
+| `/api/v1/identity/posture` | GET | `/api/v1/identity/posture` |
 | `/api/v1/inventory` | GET | `/api/v1/inventory` |
 | `/api/v1/management` | GET | `/api/v1/management` |
+| `/api/v1/management/profiles`, `/api/v1/management/profiles/filters` | GET | Same path |
+| `/api/v1/management/logs/fleet` | GET | `/api/v1/management/logs/fleet` |
 | `/api/v1/network` | GET | `/api/v1/network` |
 | `/api/v1/peripherals` | GET | `/api/v1/peripherals` |
 | `/api/v1/security` | GET | `/api/v1/security` |
 | `/api/v1/security/certificates` | GET | `/api/v1/security/certificates` |
+| `/api/v1/security/detections`, `/api/v1/security/detections/filters` | GET | Same path |
+| `/api/v1/security/vulnerabilities`, `/api/v1/security/vulnerabilities/filters` | GET | Same path |
 | `/api/v1/system` | GET | `/api/v1/system` |
+| `/api/v1/system/{services,updates,background,extensions,binaries}`, each with `/filters` | GET | Same path |
+| `/api/v1/dashboard/insights`, `/api/v1/dashboard/insights/[card]` | GET | Same path |
 | `/api/v1/installs` | GET | `/api/v1/installs`, or per-device `/api/v1/device/<id>` when a device is named |
 | `/api/v1/installs/data` | GET | Devices with installs + inventory only, from the shared installs cache |
 | `/api/v1/installs/filters` | GET | `/api/v1/installs/filters` |
 | `/api/v1/installs/progress` | GET | Derived from `/api/v1/devices` and per-device `/api/v1/device/<serial>` |
 | `/api/v1/chart-data` | GET | Derived from `/api/v1/devices` plus per-device detail |
-| `/api/v1/profiles` | GET | Returns HTTP 410. Profiles were merged into the management module |
 
 `/api/v1/identity`, `/api/v1/security` and `/api/v1/system` accept an
-`include_archived` flag and forward it upstream.
+`includeArchived` flag and forward it upstream.
 
 ### Devices and events
 
 | Route | Method | Notes |
 |---|---|---|
-| `/api/device` | POST, HEAD | Forwards a device payload to `/api/v1/device`, which reportmate-api does not serve (agents post to `/api/v1/events`), so it has no working upstream. Returns 503 if the upstream is unreachable |
 | `/api/device/[deviceId]` | GET | Full device record, with an events lookup for last-seen |
 | `/api/device/[deviceId]/info` | GET | Header/summary data for the device page |
 | `/api/device/[deviceId]/modules/[moduleName]` | GET | One module's payload for a device tab |
 | `/api/device/[deviceId]/events` | GET | Device event history |
-| `/api/device/[deviceId]/install-events` | GET | Install-level events. Proxies `/api/v1/device/<id>/install-events`, which reportmate-api does not serve, so it returns an error |
-| `/api/device/[deviceId]/install-sessions` | GET | Grouped install sessions. Proxies `/api/v1/device/<id>/install-sessions`, which reportmate-api does not serve, so it returns an error |
-| `/api/device/[deviceId]/install-analytics` | GET | Install analytics for the device. Proxies `/api/v1/device/<id>/install-analytics`, which reportmate-api does not serve, so it returns an error |
 | `/api/device/[deviceId]/installs/log` | GET | Raw managed-install log |
-| `/api/device/[deviceId]/package-history` | GET | Per-package install history. Proxies `/api/v1/device/<id>/package-history`, which reportmate-api does not serve, so it returns an error |
 | `/api/device/[deviceId]/logs/[tool]` | GET | Management-tool log tails, from `/api/v1/device/<id>/logs/<tool>` |
 | `/api/device/resolve/[identifier]` | GET | Resolves an asset tag / name / hostname to a serial, or 404 |
 | `/api/device-names` | GET | `?serials=a,b,c` → serial-to-name map, from an in-process cache |
@@ -151,6 +158,3 @@ without a session and 403 without the `admin` role.
 | `/api/v1/negotiate` | GET | Web PubSub negotiate token for the live event stream. Session required; returns 502 `{"error":"Negotiate failed"}` when the upstream call fails |
 | `/api/cache/status` | GET | Static description of the intended cache layout |
 | `/api/cache/invalidate` | POST | Acknowledges an invalidation request; no cache is actually cleared |
-
-`app/api/auth/auto-signin/route.ts` exports a default function rather than a
-route-handler verb, so it is not a working endpoint despite its name.

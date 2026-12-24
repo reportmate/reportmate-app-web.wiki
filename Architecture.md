@@ -30,18 +30,21 @@ for exactly that reason.
 `middleware.ts` runs on every path except static assets, `api/auth`,
 `api/healthz`, `api/health`, `api/transmission` and `api/version`. In order it:
 
-1. **Resolves device identifiers.** On `/device/<identifier>` it classifies the
-   identifier as a UUID, asset tag, device name, hostname or serial number. Asset
-   tags, device names and hostnames are looked up against
-   `${API_BASE_URL}/api/v1/devices?limit=1000` and redirected (HTTP 307) to the
-   canonical `/device/<serial>`. Serial numbers and UUIDs pass through untouched.
-2. **Bypasses auth** for genuine localhost in development, and for the whole app
-   when `NEXT_PUBLIC_DEMO_MODE=true`.
+1. **Bypasses auth** for genuine localhost in development, and for the whole app
+   in demo mode (`DEMO_MODE=true` or `NEXT_PUBLIC_DEMO_MODE=true`).
+2. **Lets public paths through**, among them `/auth`, `/kiosk`, `/open` and the
+   PWA assets.
 3. **Checks the session** with `getToken`. A kiosk viewer token is additionally
    restricted to GET/HEAD on an allow-list of read-only paths; anything else is
    403 (API) or redirected to `/events` (page).
 4. **Rejects or redirects** — JSON 401 for `/api/*`, a redirect to
    `/auth/signin?callbackUrl=...` for pages.
+5. **Resolves device identifiers**, only for requests already let in. On
+   `/device/<identifier>` it classifies the identifier as a UUID, asset tag,
+   device name, hostname or serial number. Asset tags, device names and hostnames
+   are looked up against `${API_BASE_URL}/api/v1/devices` and redirected (HTTP
+   307) to the canonical `/device/<serial>`. Serial numbers and UUIDs pass
+   through untouched.
 
 ## Directory layout
 
@@ -106,8 +109,9 @@ stream token needs the internal secret. If the negotiate call fails or returns n
 URL (or takes more than 10 seconds), the connection pill reads polling and the
 feed updates from the regular refresh alone. That refresh calls `/api/dashboard`
 every 30 seconds whether or not the socket is connected: the socket carries
-events only, and `/api/dashboard` is the sole source of the device list and of
-the install statistics behind the Errors and Warnings tiles.
+events only, and `/api/dashboard` is the sole source of the device list. Install
+Health and the other insight cards load separately from
+`/api/v1/dashboard/insights/{card}`, refreshed every 5 minutes.
 
 ## Caching
 

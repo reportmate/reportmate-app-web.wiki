@@ -7,7 +7,8 @@ that are easy to break by accident: theme flash and URL state.
 
 Tailwind CSS with `darkMode: 'class'`, scanning `./app/**/*.{ts,tsx}` and
 `./src/**/*.{ts,tsx}`. The theme extends a `primary` blue scale and three named
-shadows (`soft`, `medium`, `large`); everything else is stock Tailwind. Dark
+shadows (`soft`, `medium`, `large`), and adds `desktop` (1680px) and `wide`
+(2200px) breakpoints; everything else is stock Tailwind. Dark
 styling is written inline as `dark:` variants, not as a second token set.
 
 Theme state is `light`, `dark` or `system`, held by `ThemeProvider`
@@ -54,7 +55,7 @@ Long fleet tables render through `VirtualTable` (`react-window`); charts use
 
 ## URL as state
 
-`URL_STATE_CONVENTIONS.md` in the repo is the contract for viewable state: the
+The convention for viewable state: the
 URL is canonical, defaults are omitted from the query string, param names are
 short (`q`, `apps`, `period`, `type`, `mode`, `sort`, `dir`, `tab`, `from`), list
 values are comma-separated, and filter changes use `router.replace` so the back
@@ -64,9 +65,9 @@ report.
 
 The applications report and its usage drill-down implement the convention,
 including the legacy `?application=`, `?usage=`, `?catalog=`, `?room=` and
-`?search=` params. Other report pages keep most filter state in components (the
-System report reads `?search=` and `?osVersion=`, and the platform filter is in
-the URL), and there is no shared `useUrlState` hook.
+`?search=` params. The applications, hardware, identity, security, peripherals,
+system, network and management reports keep their selections in the URL. There
+is no shared `useUrlState` hook.
 
 ## Progressive web app
 

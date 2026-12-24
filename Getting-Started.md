@@ -6,8 +6,8 @@ instance — the dashboard has no database of its own and no offline fixtures.
 
 ## Prerequisites
 
-- Node.js 20 or newer (`package.json` sets `engines.node >= 18`; the Docker
-  image and CI both build on 20)
+- Node.js 24 (`package.json` sets `engines.node >= 18`; the Docker image and CI
+  build on 24)
 - pnpm 9 or 10 (CI uses 9, the Docker image pins 10; the lockfile is
   `pnpm-lock.yaml`)
 - A running reportmate-api, and the shared secret it accepts
@@ -54,10 +54,6 @@ picked up:
 ```
 curl -s http://localhost:3000/api/healthz
 ```
-
-`/api/diagnostic` goes one step further and actually calls the upstream devices
-and events endpoints, which is the fastest way to tell a misconfigured
-`API_BASE_URL` apart from a rejected secret.
 
 ## 5. Production build
 

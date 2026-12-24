@@ -54,8 +54,7 @@ the container's internal address. Set it to the public URL and register
 `AUTH_PROVIDERS` includes `azure-ad` but one of `AZURE_AD_CLIENT_ID`,
 `AZURE_AD_CLIENT_SECRET`, `AZURE_AD_TENANT_ID` is missing. The provider builder
 throws at module load, so this presents as the whole auth surface being broken
-rather than as a sign-in error. `/api/test-auth` reports which of the three are
-`SET`.
+rather than as a sign-in error. Check all three in the container's environment.
 
 ## A device shows Storage instead of Stale or Missing
 
@@ -127,22 +126,16 @@ or HEAD.
 The page fetches `/api/live-installs`, and no such route handler exists in this
 repository. There is nothing to configure.
 
-## `/profiles` data is gone
-
-The dashboard's own `/api/v1/profiles` route returns HTTP 410 with a
-deprecation notice, even though reportmate-api still serves `/api/v1/profiles`.
-The profiles module was folded into management; the data is in the management module of
-`/api/device/<id>`.
-
 ## The Docker build fails on pnpm
 
-The Dockerfile pins `pnpm@10.34.5` deliberately. Newer pnpm requires Node 22 or
-later and fails on the Node 20 base image; pnpm 12 is a standalone binary that
-ignores the Node constraint and turns ignored build scripts into a hard error. Do
-not change the pin to `latest`.
+The Dockerfile pins `pnpm@10.34.5` to match `pnpm-lock.yaml`; an unpinned
+install once pulled pnpm 12, which turned ignored build scripts into a hard
+error. Do not change the pin to `latest`.
 
 ## A `NEXT_PUBLIC_` change does not take effect in a container
 
 Those values are inlined into the client bundle at build time. Changing the
 environment variable on a running container does nothing — rebuild the image with
 the corresponding build argument. See [[Deployment]].
+
+Demo mode is the exception: set `DEMO_MODE=true` on the running container.

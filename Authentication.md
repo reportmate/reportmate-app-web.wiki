@@ -59,14 +59,16 @@ the user signs out and back in.
 
 `middleware.ts` matches every path except static assets, `api/auth`,
 `api/healthz`, `api/health`, `api/transmission` and `api/version`, plus a further
-public-prefix list covering `/auth`, `/kiosk`, PWA assets and the service worker.
+public-prefix list covering `/auth`, `/kiosk`, `/open`, PWA assets and the service
+worker.
 
 - No session, page request → redirect to `/auth/signin?callbackUrl=<url>`.
 - No session, `/api/*` request → `401 {"error":"Unauthorized"}` as JSON, so a
   `fetch` from an expired tab gets something parseable.
 - `NODE_ENV=development` on a `localhost`, `127.0.0.1` or `0.0.0.0` hostname →
   auth skipped entirely.
-- `NEXT_PUBLIC_DEMO_MODE=true` → auth skipped entirely, for a public demo.
+- `DEMO_MODE=true` (or `NEXT_PUBLIC_DEMO_MODE=true`) → auth skipped entirely, for
+  a public demo.
 
 The upstream `X-Internal-Secret` authenticates the proxy to the API, not the
 user, so the middleware is the only thing preventing anonymous reads of the data
@@ -95,6 +97,7 @@ A viewer session is read-only by construction:
     `/installs`, `/applications`, `/hardware`, `/network`, `/security`,
     `/management`, `/inventory`, `/identity`, `/peripherals`, `/reports`;
   - API: `/api/settings` (read only, by the method rule), `/api/dashboard`,
+    `/api/v1/dashboard/insights`,
     `/api/events`, `/api/device`, `/api/device-names`, `/api/version`, and the
     `/api/v1/` prefixes `devices`, `device`, `events`, `installs`, `identity`,
     `system`, `applications`, `hardware`, `network`, `security`, `management`,
@@ -110,6 +113,6 @@ edge middleware runtime.
 
 ## Checking a deployment
 
-`/api/test-auth` reports which auth variables are set (as `SET` / `MISSING`,
-never the values) and whether the provider list loaded. It is a useful first
-call when sign-in fails at startup rather than at the identity provider.
+When sign-in fails at startup rather than at the identity provider, read the
+server log. A missing Entra ID variable is reported there as
+`[AUTH] Missing required Entra ID environment variables`.
