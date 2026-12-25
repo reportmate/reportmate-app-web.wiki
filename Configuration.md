@@ -18,7 +18,7 @@ Everything else is read at runtime on the server.
 | `API_INTERNAL_SECRET` | none | In production | Sent upstream as `X-Internal-Secret`. First choice of credential |
 | `REPORTMATE_PASSPHRASE` | none | No | Sent upstream as `X-API-PASSPHRASE` when `API_INTERNAL_SECRET` is unset. Intended as a local-development fallback |
 | `NODE_ENV` | set by Next.js | No | `development` enables the localhost auth bypass and disables secure cookies and the service worker |
-| `PORT` | `3000` | No | Used by `/api/diagnostic` to call itself; the Docker image sets it for the server |
+| `PORT` | `3000` | No | The port the server listens on; the Docker image sets it |
 
 ## Authentication
 

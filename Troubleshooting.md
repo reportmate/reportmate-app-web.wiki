@@ -13,9 +13,6 @@ actually see.
 condition also silently disables device-identifier resolution in the middleware,
 so `/device/<asset-tag>` stops redirecting to the serial.
 
-Confirm with `/api/healthz`, which reports `api_base_url` and
-`has_internal_secret`.
-
 ## API routes return 401 and the server log says no auth is configured
 
 ```

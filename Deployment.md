@@ -70,7 +70,7 @@ identity provider.
 
 | Path | Auth | Use |
 |---|---|---|
-| `/api/healthz` | Public | Liveness and readiness. Also reports whether `API_BASE_URL` and the internal secret are set |
+| `/api/healthz` | Public | Liveness and readiness. Returns status only |
 | `/api/version` | Public | Deployed version, build id, build time, image tag |
 
 Point a load balancer at `/api/healthz`; it is in the middleware's bypass list

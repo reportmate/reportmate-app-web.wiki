@@ -48,11 +48,17 @@ Open `http://localhost:3000`. The root route redirects to `/dashboard`.
 
 ## 4. Check the wiring
 
-`/api/healthz` reports whether the API base URL and the internal secret were
-picked up:
+`/api/healthz` shows that the server is up:
 
 ```
 curl -s http://localhost:3000/api/healthz
+```
+
+`/api/v1/devices` goes through to the API, so a device list there shows that the API base URL and the
+internal secret were picked up:
+
+```
+curl -s http://localhost:3000/api/v1/devices
 ```
 
 ## 5. Production build

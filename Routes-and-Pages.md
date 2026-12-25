@@ -151,10 +151,9 @@ without a session and 403 without the `admin` role.
 | Route | Method | Notes |
 |---|---|---|
 | `/api/auth/[...nextauth]` | GET, POST | NextAuth handler. Public |
-| `/api/healthz` | GET, HEAD | Liveness plus whether `API_BASE_URL` and the internal secret are set. Public |
+| `/api/healthz` | GET, HEAD | Liveness: status, timestamp, service and version. Public |
 | `/api/version` | GET | Version, build id, build time, image tag. Public |
-| `/api/diagnostic` | GET | Calls upstream devices and events and reports what happened |
-| `/api/test-auth` | GET | Reports which auth environment variables are set and whether the provider list loads |
+| `/api/test-auth` | GET | Admin only. Reports which auth environment variables are set and whether the provider list loads |
 | `/api/v1/negotiate` | GET | Web PubSub negotiate token for the live event stream. Session required; returns 502 `{"error":"Negotiate failed"}` when the upstream call fails |
 | `/api/cache/status` | GET | Static description of the intended cache layout |
 | `/api/cache/invalidate` | POST | Acknowledges an invalidation request; no cache is actually cleared |

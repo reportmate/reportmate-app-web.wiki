@@ -107,7 +107,8 @@ A viewer session is read-only by construction:
   kiosk dashboard does not open the live stream; its feed updates from the
   30-second `/api/dashboard` refresh.
 
-Rotating `KIOSK_TOKENS` invalidates every display session immediately. Token
+Rotating `KIOSK_TOKENS` invalidates every display session immediately: the pinned token is checked
+against the current list on every request. Token
 comparison is constant-time and implemented without Node crypto so it runs in the
 edge middleware runtime.
 
